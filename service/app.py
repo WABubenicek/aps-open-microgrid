@@ -81,7 +81,13 @@ def design_system(request: dict) -> dict:
     """Size a backup-power microgrid (inverter, batteries, PV, generator) for an address/ZIP and outage goal.
     request keys: address|zip, outage_days (default 7), tier (bare_minimum|...), kwh_day, peak_w, pv_kw_new,
     pv_kw_existing, gen_allowed, fuel_limit_gal, inverter, prefer_12k (legacy 12K-2P-N), finance_mode (cash|loan),
-    battery_brand="sol-ark-s16" (use ANNOUNCED Sol-Ark S16, preliminary) or include_announced=true (EG4 default + S16 $/kWh comparison)."""
+    battery_brand="sol-ark-s16" (use ANNOUNCED Sol-Ark S16, preliminary) or include_announced=true (EG4 default + S16 $/kWh comparison).
+    Optional site screen (all customer-reported, verify before close; omit for the original behavior):
+    tenure (own|rent|condo|trust_llc), building_type (single_family|two_family|condo_townhouse|multi_unit|other),
+    install_location (indoor_basement|utility|garage|outdoor|enclosure|unknown), location_heated (bool),
+    available_area {wall_width_in, wall_height_in, depth_in_front_in}, door_window_clearance_in, budget_usd,
+    max_battery_units, spacing_mode (conservative|manufacturer). Caps battery units at min(code, fit, budget, override),
+    defaults to the all-weather battery outdoors/unheated, and returns result.constraint and result.site_screen."""
     return t_design_system(request)
 
 @mcp.tool()
@@ -110,7 +116,7 @@ async def lifespan(app):
         yield
 
 app = FastAPI(title="APS Open Microgrid API", version=aps_engine.api.ENGINE_VERSION, lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origin_regex=r"https://([a-z0-9-]+\.)?antifragilepower\.com",
+app.add_middleware(CORSMiddleware, allow_origin_regex=r"https://(([a-z0-9-]+\.)?antifragilepower\.com|antifragile-power(--[a-z0-9-]+)?\.(web\.app|firebaseapp\.com))",
                    allow_methods=["GET", "POST", "OPTIONS"], allow_headers=["*"],
                    expose_headers=["mcp-session-id"])
 

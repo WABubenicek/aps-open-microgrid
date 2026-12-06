@@ -8,8 +8,9 @@ from .solar import solar_info
 from .simulate import simulate, battery_only_hours
 from .costs import cost_design
 from . import finance as _fin
+from . import siting as _site
 
-ENGINE_VERSION = "0.1.0"
+ENGINE_VERSION = "0.2.0"
 SOLARK = ["solark-12k-2p-ll", "solark-12k-2p-n", "solark-15k-2p-n", "solark-18k-2p-n"]
 DEFAULT_BATTERY = "eg4-wallmount-powerpro-14.3"
 S16 = "solark-s16"
@@ -45,7 +46,9 @@ def explore_tradeoffs(base_design, vary=None, req=None, cfg=None, weather_case="
     vary = vary or {}
     tiers = vary.get("load_tier", [req.get("tier", "bare_minimum")])
     grid = []
-    min_u = cfg.val("design_rules/battery/min_units_serious")
+    min_u = min_cfg = cfg.val("design_rules/battery/min_units_serious")
+    if req.get("_min_units_cap") is not None:  # site-screen cap below the usual floor: allow, flag via below_min_units
+        min_u = min(min_u, req["_min_units_cap"])
     base_bat = base_design.get("battery") or DEFAULT_BATTERY
     batteries = list(vary.get("battery", [base_bat]))
     if _wants_s16(req) and S16 not in batteries and _compatible(cfg, S16, base_design.get("inverter")):
@@ -68,7 +71,7 @@ def explore_tradeoffs(base_design, vary=None, req=None, cfg=None, weather_case="
                            "gen_hrs_per_day": s["avg_gen_hrs_per_day"], "total_gal": s["total_gal"],
                            "gen_free_hours": s["gen_free_hours"], "unserved_kwh": s["unserved_kwh"],
                            "resilience_hours": s["resilience_hours"],
-                           "below_min_units": u < min_u,
+                           "below_min_units": u < min_cfg,
                            "meets_goal": _meets(s, {**req, "gen_allowed": d["gen_allowed"]}) and u >= min_u}
                     if c["total_at_cost"] is not None:
                         f = _fin.model_financing(cfg, region, d, c, s["usable_kwh"])
@@ -115,8 +118,8 @@ def battery_comparison(cfg, designs=None):
     return out
 
 
-def _size_platform(cfg, iid, req, load, region):
-    """Return best design for one inverter model (or rejection)."""
+def _size_platform(cfg, iid, req, load, region, scr=None):
+    """Return best design for one inverter model (or rejection). `scr` (normalized site screen) caps battery units."""
     inv = inverter(cfg, iid)
     peak = load["peak_w"]
     pv_total = (req.get("pv_kw_new", 0) + req.get("pv_kw_existing", 0)) * 1000
@@ -139,7 +142,35 @@ def _size_platform(cfg, iid, req, load, region):
     else:
         f = _floor_units(cfg, base["battery"], load, req.get("target_hours", 24))
         units_opts = list(range(f, f + 4))
+    site = None
+    if scr is not None:
+        tesla = inv["platform"] == "tesla"
+        site = _site.caps(cfg, scr, None if tesla else bat, iid, inv["integrated_kwh"] if tesla else battery(cfg, bat)["kwh"])
+        hard = site["cap_before_budget"]
+        if hard == 0:
+            return {"status": "rejected", "reasons": [f"site screen: no battery unit fits or is allowed ({site['fit_basis'] if site['fit_cap'] == 0 else site['code_basis']})"],
+                    "siting": site}
+        if hard is not None:
+            req = {**req, "_min_units_cap": hard}
+            opts = [u for u in units_opts if u <= hard]
+            units_opts = opts if opts else [hard]
+            if scr["budget_usd"] and units_opts[0] > 1:  # let the budget cap search below the goal floor too
+                units_opts = list(range(1, units_opts[0])) + units_opts
+        elif scr["budget_usd"]:
+            units_opts = list(range(1, units_opts[0])) + units_opts
     ex = explore_tradeoffs(base, {"battery_units": units_opts, "battery": [bat]}, req, cfg, "storm", req.get("outage_days", 7), load, region)
+    if site is not None:
+        bc = _site.budget_cap(ex["grid"], scr["budget_usd"])
+        site["budget_cap"] = bc
+        caps_known = [v for v in (site["cap_before_budget"], bc if bc else None) if v is not None]
+        site["max_battery_units"] = min(caps_known) if caps_known else None
+        site["binding"] = ([k for k, v in (("code", site["code_cap"]), ("fit", site["fit_cap"]), ("override", site["override_cap"]),
+                                            ("budget", bc if bc else None)) if v is not None and v == site["max_battery_units"]]
+                           if site["max_battery_units"] is not None else [])
+        if bc == 0:
+            site.setdefault("notes", []).append(f"budget ${scr['budget_usd']:,.0f} is below the smallest design; budget cap not applied")
+        if site["max_battery_units"] is not None:
+            ex = {**ex, "grid": [r for r in ex["grid"] if r["battery_units"] <= site["max_battery_units"]]}
     feas = [r for r in ex["grid"] if r["meets_goal"]]
     notes = []
     gen = generator(cfg, gen_id)
@@ -148,6 +179,14 @@ def _size_platform(cfg, iid, req, load, region):
     pt = cfg.val(f"catalog/inverters/{iid}/grid_passthrough_a") if "grid_passthrough_a" in cfg.raw(f"catalog/inverters/{iid}") else None
     if iid == "solark-12k-2p-ll" and pt:
         notes.append(f"{pt:.0f} A grid passthrough: can serve a 100 A service/backup panel without a panel upgrade")
+    if not feas and site is not None and site.get("max_battery_units") is not None and ex["grid"]:
+        priced = [r for r in ex["grid"] if r["cost_at_cost"] is not None]
+        if priced:  # capped: best effort at the cap, goal shortfall reported by design_system
+            best = min(priced, key=lambda r: (r["unserved_kwh"], -r["battery_units"], r["cost_at_cost"]))
+            design = {**base, "battery_units": best["battery_units"]}
+            notes.append(f"site cap {site['max_battery_units']} unit(s) ({'/'.join(site['binding'])}): outage goal not fully met")
+            return {"status": "candidate", "design": design, "row": best, "tradeoffs": ex, "notes": notes,
+                    "siting": site, "goal_met": False}
     if not feas:
         worst = min(ex["grid"], key=lambda r: r["unserved_kwh"])
         return {"status": "rejected", "reasons": [f"goal not met at storm sun: {worst['unserved_kwh']} kWh unserved"
@@ -157,7 +196,10 @@ def _size_platform(cfg, iid, req, load, region):
         return {"status": "needs_research", "reasons": ["price unknown (NEEDS RESEARCH)"], "tradeoffs": ex, "notes": notes}
     best = min(priced, key=lambda r: (r["cost_at_cost"], r["total_gal"]))
     design = {**base, "battery_units": best["battery_units"]}
-    return {"status": "candidate", "design": design, "row": best, "tradeoffs": ex, "notes": notes}
+    out = {"status": "candidate", "design": design, "row": best, "tradeoffs": ex, "notes": notes}
+    if site is not None:
+        out.update(siting=site, goal_met=True)
+    return out
 
 
 def pick_with_tie_band(cands, band, preferred_platform="sol-ark"):
@@ -170,11 +212,15 @@ def pick_with_tie_band(cands, band, preferred_platform="sol-ark"):
     return min(pref, key=lambda c: c["net_cost"]) if pref else best
 
 
-def _goal_needs_gen_recharge(cfg, req, load, region):
+def _goal_needs_gen_recharge(cfg, req, load, region, scr=None):
     """True if the outage goal cannot be met at storm sun by battery+PV alone (largest practical bank)."""
     if not req.get("gen_allowed", True):
         return False
     units = _floor_units(cfg, "eg4-wallmount-powerpro-14.3", load, req.get("target_hours", 24)) + 3
+    if scr is not None:
+        cap = _site.caps(cfg, scr, "eg4-wallmount-powerpro-14.3", "solark-15k-2p-n", 14.3)["cap_before_budget"]
+        if cap:
+            units = min(units, cap)
     d = {"inverter": "solark-15k-2p-n", "battery": "eg4-wallmount-powerpro-14.3", "battery_units": units,
          "pv_kw_new": req.get("pv_kw_new", 0), "pv_kw_existing": req.get("pv_kw_existing", 0),
          "generator": None, "gen_allowed": False}
@@ -199,6 +245,12 @@ def design_system(req, cfg=None):
     cfg = _cfg(cfg)
     if req.get("battery_brand") == "sol-ark-s16":
         req = {**req, "battery": S16}
+    scr = _site.normalize(req) if _site.active(req) else None
+    bat_reason = None
+    if scr is not None:
+        auto_bat, bat_reason = _site.choose_battery(req, scr)
+        if auto_bat:
+            req = {**req, "battery": auto_bat}
     conflicts = cfg.scan_conflicts()
     if conflicts:
         raise ConflictBlocked(f"config has conflict values; refusing to publish: {conflicts}")
@@ -207,7 +259,7 @@ def design_system(req, cfg=None):
     load = build_load(cfg, req.get("tier", "bare_minimum"), req.get("kwh_day"), req.get("peak_w"),
                       req.get("appliances"), req.get("adders"))
     band = cfg.val("policy/preferred_tie_band")
-    needs_recharge = _goal_needs_gen_recharge(cfg, req, load, region)
+    needs_recharge = _goal_needs_gen_recharge(cfg, req, load, region, scr)
     report, cands = [], []
     default_model = cfg.val("design_rules/inverter_select/default_model")
     models = SOLARK + ["tesla-powerwall-3"]
@@ -220,7 +272,7 @@ def design_system(req, cfg=None):
             report.append({"candidate": iid, "status": "rejected", "reasons": [
                 f"cannot recharge battery from generator; {req.get('outage_days', 7)}-day goal at storm sun needs generator recharge"]})
             continue
-        r = _size_platform(cfg, iid, req, load, region)
+        r = _size_platform(cfg, iid, req, load, region, scr)
         sized[iid] = r
         entry = {"candidate": iid, "status": r["status"], "reasons": r.get("reasons", []) + r.get("notes", [])}
         if r["status"] == "candidate":
@@ -288,7 +340,9 @@ def design_system(req, cfg=None):
                    fuel_plan=_fuel_plan(cfg, d, region) if gen else None,
                    tradeoffs=r["tradeoffs"], finance=fin)
         if _wants_s16(req):
-            out["battery_comparison"] = _s16_comparison(cfg, req, load, region, pick, d, c)
+            out["battery_comparison"] = _s16_comparison(cfg, req, load, region, pick, d, c, scr)
+        if scr is not None:
+            out["constraint"] = _constraint_report(cfg, req, load, region, pick, r, sim, scr)
         if d["battery"] == S16:
             out.setdefault("warnings", []).append("Design uses ANNOUNCED Sol-Ark S16 (preliminary specs, not shipping). "
                                                   "UL 9540 for interconnected systems ships April 2027.")
@@ -303,6 +357,10 @@ def design_system(req, cfg=None):
                           "Preliminary estimate, not licensed engineering. Not a quote.",
                           "Solar output uses a SYNTHETIC hourly profile unless PVWatts is available.",
                           "Federal §25D credit expired after 2025-12-31; §48E for TPO is unverified."]
+    if scr is not None:
+        out["site_screen"] = _site.screen_block(cfg, req, scr, req.get("battery") or DEFAULT_BATTERY, bat_reason)
+        if out.get("design") is None:
+            out["site_screen"]["next_steps"].append("No design fits the reported space/location; see platform_report reasons.")
     out["attribution"] = "APS Open Microgrid Design Engine by Antifragile Power Systems (code Apache-2.0, data CC-BY-4.0)"
     out["handoff"] = {"label": "Get a firm quote / financing", "email": "hello@antifragilepower.com",
                       "consent_required": True, "consent_text": cfg.val("policy/consent_text"),
@@ -331,7 +389,7 @@ def _ll_rule(cfg, req, load, ids, explain=False):
             f"generator {'none' if not gen else str(gen['rated_kw']) + ' kW'} within 14 kW GEN port; 100 A passthrough avoids panel upgrade on 100 A service"}
 
 
-def _s16_comparison(cfg, req, load, region, pick, d, c):
+def _s16_comparison(cfg, req, load, region, pick, d, c, scr=None):
     """Size the picked inverter with the other battery (EG4 default vs S16) and compare $/kWh."""
     def summary(design, cost):
         s = simulate(cfg, design, load, region, "storm", req.get("outage_days", 7))
@@ -340,7 +398,7 @@ def _s16_comparison(cfg, req, load, region, pick, d, c):
     designs = {d["battery"]: summary(d, c)}
     other = DEFAULT_BATTERY if d["battery"] == S16 else S16
     if _compatible(cfg, other, pick) and inverter(cfg, pick)["platform"] != "tesla":
-        r = _size_platform(cfg, pick, {**req, "battery": other}, load, region)
+        r = _size_platform(cfg, pick, {**req, "battery": other}, load, region, scr)
         if r["status"] == "candidate":
             designs[other] = summary(r["design"], cost_design(cfg, r["design"]))
         else:
@@ -350,6 +408,54 @@ def _s16_comparison(cfg, req, load, region, pick, d, c):
     out = battery_comparison(cfg, designs)
     if all("cost_at_cost" in designs.get(k, {}) for k in (DEFAULT_BATTERY, S16)):
         out["system_cost_delta_s16_minus_eg4"] = round(designs[S16]["cost_at_cost"] - designs[DEFAULT_BATTERY]["cost_at_cost"], 0)
+    return out
+
+
+def _constraint_report(cfg, req, load, region, pick, r, sim, scr):
+    """Compare the site-capped design with the unconstrained design for the same inverter and battery."""
+    site = r.get("siting") or {}
+    d = r["design"]; days = req.get("outage_days", 7)
+    free = _size_platform(cfg, pick, {k: v for k, v in req.items() if k != "_min_units_cap"}, load, region, None)
+
+    def summ(design, s, goal_met):
+        need = load["kwh_day"] * days
+        return {"battery": design["battery"], "battery_units": design["battery_units"], "usable_kwh": s["usable_kwh"],
+                "battery_only_hours_avg_load": round(battery_only_hours(cfg, design, load), 1),
+                "gen_hrs_per_day": s["avg_gen_hrs_per_day"], "total_gal": s["total_gal"],
+                "unserved_kwh": s["unserved_kwh"], "goal_met": goal_met,
+                "coverage_pct": round(100 * max(0.0, 1 - s["unserved_kwh"] / need), 1) if need else None,
+                "cost_at_cost": cost_design(cfg, design)["total_at_cost"]}
+    capped = summ(d, sim, r.get("goal_met", True))
+    out = {"max_battery_units": site.get("max_battery_units"), "binding": site.get("binding", []),
+           "code_cap": site.get("code_cap"), "code_basis": site.get("code_basis"),
+           "fit_cap": site.get("fit_cap"), "fit_basis": site.get("fit_basis"), "fit_width_needed_in": site.get("fit_width_needed_in"),
+           "budget_cap": site.get("budget_cap"), "override_cap": site.get("override_cap"), "notes": site.get("notes", []),
+           "design": capped, "basis": cfg.val("policy/siting/screen_label")}
+    if free.get("status") == "candidate":
+        fs = simulate(cfg, free["design"], load, region, "storm", days)
+        un = summ(free["design"], fs, True)
+        out["unconstrained"] = un
+        out["capped"] = un["battery_units"] > capped["battery_units"]
+        out["given_up"] = {"battery_units": un["battery_units"] - capped["battery_units"],
+                           "usable_kwh": round(un["usable_kwh"] - capped["usable_kwh"], 1),
+                           "battery_only_hours_avg_load": round(un["battery_only_hours_avg_load"] - capped["battery_only_hours_avg_load"], 1),
+                           "extra_gen_hrs_per_day": round(capped["gen_hrs_per_day"] - un["gen_hrs_per_day"], 2),
+                           "extra_fuel_gal": round(capped["total_gal"] - un["total_gal"], 1),
+                           "unserved_kwh": round(capped["unserved_kwh"] - un["unserved_kwh"], 1),
+                           "coverage_pct_points": round((un["coverage_pct"] or 0) - (capped["coverage_pct"] or 0), 1)}
+    else:
+        out["unconstrained"] = None; out["capped"] = False
+    if out["capped"]:
+        g = out["given_up"]
+        out["summary"] = (f"Space/code/budget allow {capped['battery_units']} battery unit(s) ({'/'.join(out['binding'])}); "
+                          f"the unconstrained design uses {out['unconstrained']['battery_units']}. Battery-only runtime at average load drops "
+                          f"{g['battery_only_hours_avg_load']:g} h (to {capped['battery_only_hours_avg_load']:g} h); generator runs "
+                          f"{g['extra_gen_hrs_per_day']:g} h/day more ({g['extra_fuel_gal']:g} gal more over {days} days)"
+                          + (f"; {capped['unserved_kwh']:g} kWh of the {days}-day goal unserved ({capped['coverage_pct']:g}% coverage)."
+                             if capped["unserved_kwh"] > 0 else "; outage goal still met."))
+    else:
+        out["summary"] = "Site screen does not reduce the design." if out["max_battery_units"] is not None or out["binding"] else \
+            "Site screen incomplete (location and/or wall space not given): no cap applied."
     return out
 
 

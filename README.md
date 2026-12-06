@@ -60,3 +60,23 @@ Outside the curated MA pack, results use a bundled, free-source national baselin
 Every financial result carries `finance.labels` (verified vs auto_sourced). Sol-Ark: the Limitless 12K-2P-LL is preferred when peak <= 10 kW, the goal is met and the generator fits its 14 kW GEN port (15K stays default otherwise; 12K-2P-N is legacy, `prefer_12k`). The announced Sol-Ark S16 battery is opt-in only (`battery_brand: "sol-ark-s16"` or `include_announced: true`) and returns a `battery_comparison` ($/kWh vs the EG4 default, preliminary-spec and UL 9540 April 2027 flags).
 
 Pass `"national_baseline": false` for the legacy resilience-only behaviour. Rebuild data with `tools/build_eia861.py` and `tools/build_zip_utilities.py`.
+
+## Site-constraints screen (optional, engine 0.2.0 / config 0.8.0)
+
+`design_system` accepts optional, **customer-reported** site inputs: `tenure`, `building_type`, `install_location`
+(`indoor_basement`/`utility`, `garage`, `outdoor`, `enclosure`, `unknown`), `location_heated`, `available_area`
+(`wall_width_in`, `wall_height_in`, `depth_in_front_in`), `door_window_clearance_in`, `budget_usd`, `max_battery_units`,
+`spacing_mode`. When any is present the engine caps battery units at
+`max_battery_units = min(code cap, fit cap, budget cap, override)`:
+
+- **Code cap** (MA DFS/DPL ESS guidance for 1-2 family dwellings, mirroring NFPA 855 ch.15 and IRC R328): <=20 kWh per unit;
+  aggregate <=40 kWh indoors (basement/utility/storage), <=80 kWh in garages, enclosures/accessory structures and outdoors.
+- **Fit cap**: inverter plus batteries in one row on the measured wall, using manufacturer footprints and side clearances,
+  36 in between battery units by default (`spacing_mode: "manufacturer"` uses the manufacturer gaps), and NEC 110.26
+  36 in working depth.
+- **Budget cap**: most units whose engine total is within `budget_usd`.
+
+Outdoor, enclosure and unheated locations default to the EG4 All-Weather (IP65, self-heating) battery. The result adds
+`constraint` (caps, binding limit, runtime/coverage given up vs the unconstrained design) and `site_screen` (every field
+labelled "customer-reported, verify before close", flags, `consent_required` + `next_steps` for renters/condos/HOAs, and
+the items to verify at close). Without these inputs the output is unchanged.

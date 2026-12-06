@@ -1,8 +1,19 @@
 {
   "$schema_note": "Every leaf = {value, source, verified_on, status: verified|unverified|conflict}. Engine refuses to publish any value whose status is conflict; unverified values publish only with an on-page 'unverified' flag. PRELIMINARY - not licensed engineering.",
   "name": "aps-config",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "changelog": [
+    {
+      "version": "0.8.0",
+      "date": "2026-12-06",
+      "changes": [
+        "Optional site-screen inputs (tenure, building_type, install_location, location_heated, available_area, door_window_clearance_in, budget_usd, max_battery_units, spacing_mode)",
+        "max_battery_units = min(code cap per MA ESS guidance / IRC R328 / NFPA 855, fit cap from measured wall, budget cap); sizing constrained to it; runtime/coverage given up reported vs unconstrained",
+        "All-weather EG4 battery defaults for outdoor, enclosure or unheated installs; siting dimensions/weights/clearances from manufacturer sheets",
+        "Renters/condos get a design with consent_required + next_step (written owner/HOA approval before quote or close); all screen fields labelled customer-reported, verify before close",
+        "Fix stale 12K-LL datasheet URL (Rev 4, Sep 2026)"
+      ]
+    },
     {
       "version": "0.7.0",
       "date": "2026-11-19",
@@ -288,6 +299,50 @@
           "source": "KB: NOT on CLC list checked 2026-09-09; audit 01 F-2",
           "verified_on": "2026-09-09",
           "status": "unverified"
+        },
+        "siting": {
+          "h_in": {
+            "value": 31.8,
+            "source": "https://www.usenergydistributors.com/wp-content/uploads/2024/09/SK140-0001-002-15K-2P-N-EN-Manual-1.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "w_in": {
+            "value": 19.4,
+            "source": "https://www.usenergydistributors.com/wp-content/uploads/2024/09/SK140-0001-002-15K-2P-N-EN-Manual-1.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "d_in": {
+            "value": 12.0,
+            "source": "https://www.usenergydistributors.com/wp-content/uploads/2024/09/SK140-0001-002-15K-2P-N-EN-Manual-1.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "weight_lb": {
+            "value": 135,
+            "source": "https://www.usenergydistributors.com/wp-content/uploads/2024/09/SK140-0001-002-15K-2P-N-EN-Manual-1.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "enclosure": {
+            "value": "IP65 / NEMA 3R",
+            "source": "https://www.usenergydistributors.com/wp-content/uploads/2024/09/SK140-0001-002-15K-2P-N-EN-Manual-1.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "side_clearance_in": {
+            "value": 2,
+            "source": "https://www.usenergydistributors.com/wp-content/uploads/2024/09/SK140-0001-002-15K-2P-N-EN-Manual-1.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "vertical_clearance_in": {
+            "value": 6,
+            "source": "https://www.usenergydistributors.com/wp-content/uploads/2024/09/SK140-0001-002-15K-2P-N-EN-Manual-1.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          }
         }
       },
       "solark-18k-2p-n": {
@@ -497,7 +552,7 @@
           "verified_on": "2026-11-19",
           "status": "verified"
         },
-        "datasheet_url": "https://sol-ark.com/wp-content/uploads/2026/05/12K-2P-LL_Datasheet_Rev3_PS-00045_14July2026.pdf",
+        "datasheet_url": "https://www.sol-ark.com/wp-content/uploads/prod-doc/12K-LL_Datasheet_PS-00045_Rev_4_9Sept2026.pdf",
         "continuous_ac_w": {
           "value": {
             "with_pv": 12000,
@@ -604,6 +659,50 @@
           "source": "owner approval 2026-11-19",
           "verified_on": "2026-11-19",
           "status": "verified"
+        },
+        "siting": {
+          "h_in": {
+            "value": 25.7,
+            "source": "https://www.sol-ark.com/wp-content/uploads/prod-doc/12K-LL_Datasheet_PS-00045_Rev_4_9Sept2026.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "w_in": {
+            "value": 16.59,
+            "source": "https://www.sol-ark.com/wp-content/uploads/prod-doc/12K-LL_Datasheet_PS-00045_Rev_4_9Sept2026.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "d_in": {
+            "value": 9.8,
+            "source": "https://www.sol-ark.com/wp-content/uploads/prod-doc/12K-LL_Datasheet_PS-00045_Rev_4_9Sept2026.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "weight_lb": {
+            "value": 65,
+            "source": "https://www.sol-ark.com/wp-content/uploads/prod-doc/12K-LL_Datasheet_PS-00045_Rev_4_9Sept2026.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "enclosure": {
+            "value": "IP65 / NEMA 3R",
+            "source": "https://www.sol-ark.com/wp-content/uploads/prod-doc/12K-LL_Datasheet_PS-00045_Rev_4_9Sept2026.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "side_clearance_in": {
+            "value": 2,
+            "source": "https://www.sol-ark.com/wp-content/uploads/prod-doc/12K-LL_Installation_Manual_MA-00057_Rev3_16July202.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "vertical_clearance_in": {
+            "value": 6,
+            "source": "https://www.sol-ark.com/wp-content/uploads/prod-doc/12K-LL_Installation_Manual_MA-00057_Rev3_16July202.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          }
         }
       }
     },
@@ -641,10 +740,74 @@
           "status": "verified"
         },
         "datasheet_url": {
-          "value": null,
-          "source": "not in package",
-          "verified_on": null,
-          "status": "unverified"
+          "value": "https://eg4electronics.com/wp-content/uploads/2024/04/EG4%C2%AE-Indoor-280Ah-Battery-Specifications-Sheet.pdf",
+          "source": "EG4 spec sheet",
+          "verified_on": "2026-12-06",
+          "status": "verified"
+        },
+        "siting": {
+          "h_in": {
+            "value": 34.1,
+            "source": "https://eg4electronics.com/wp-content/uploads/2024/04/EG4%C2%AE-Indoor-280Ah-Battery-Specifications-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "w_in": {
+            "value": 18.1,
+            "source": "https://eg4electronics.com/wp-content/uploads/2024/04/EG4%C2%AE-Indoor-280Ah-Battery-Specifications-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "d_in": {
+            "value": 10.4,
+            "source": "https://eg4electronics.com/wp-content/uploads/2024/04/EG4%C2%AE-Indoor-280Ah-Battery-Specifications-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "weight_lb": {
+            "value": 286.6,
+            "source": "https://eg4electronics.com/wp-content/uploads/2024/04/EG4%C2%AE-Indoor-280Ah-Battery-Specifications-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "ip_rating": {
+            "value": "IP20",
+            "source": "https://eg4electronics.com/wp-content/uploads/2024/04/EG4%C2%AE-Indoor-280Ah-Battery-Specifications-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "indoor_only": {
+            "value": true,
+            "source": "https://eg4electronics.com/wp-content/uploads/2024/04/EG4%C2%AE-Indoor-280Ah-Battery-Specifications-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "self_heating": {
+            "value": false,
+            "source": "https://eg4electronics.com/wp-content/uploads/2024/04/EG4%C2%AE-Indoor-280Ah-Battery-Specifications-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "min_charge_temp_f": {
+            "value": 32,
+            "source": "https://eg4electronics.com/wp-content/uploads/2024/04/EG4%C2%AE-Indoor-280Ah-Battery-Specifications-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "side_clearance_in": {
+            "value": 6.69,
+            "source": "https://eg4electronics.com/wp-content/uploads/2024/04/EG4%C2%AE-Indoor-280Ah-Battery-Quick-Start-Guide.pdf",
+            "verified_on": null,
+            "status": "unverified",
+            "note": "quick-start: gap each side; confirm wording before a stamped design"
+          },
+          "side_clearance_outdoor_in": {
+            "value": null,
+            "source": "https://eg4electronics.com/wp-content/uploads/2024/04/EG4%C2%AE-Indoor-280Ah-Battery-Specifications-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified",
+            "note": "indoor-only product"
+          }
         }
       },
       "eg4-wallmount-allweather-14.3": {
@@ -665,10 +828,81 @@
           "status": "unverified"
         },
         "datasheet_url": {
-          "value": null,
-          "source": "not in package",
-          "verified_on": null,
-          "status": "unverified"
+          "value": "https://eg4electronics.com/wp-content/uploads/2025/09/EG4-WallMount-All-Weather-Battery-Spec-Sheet.pdf",
+          "source": "EG4 spec sheet v1.2.1",
+          "verified_on": "2026-12-06",
+          "status": "verified"
+        },
+        "name": {
+          "value": "EG4 WallMount All-Weather 280Ah 14.3 kWh",
+          "source": "https://eg4electronics.com/wp-content/uploads/2025/09/EG4-WallMount-All-Weather-Battery-Spec-Sheet.pdf",
+          "verified_on": "2026-12-06",
+          "status": "verified"
+        },
+        "siting": {
+          "h_in": {
+            "value": 36.1,
+            "source": "https://eg4electronics.com/wp-content/uploads/2025/09/EG4-WallMount-All-Weather-Battery-Spec-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "w_in": {
+            "value": 22.3,
+            "source": "https://eg4electronics.com/wp-content/uploads/2025/09/EG4-WallMount-All-Weather-Battery-Spec-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "d_in": {
+            "value": 9.1,
+            "source": "https://eg4electronics.com/wp-content/uploads/2025/09/EG4-WallMount-All-Weather-Battery-Spec-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "weight_lb": {
+            "value": 308.6,
+            "source": "https://eg4electronics.com/wp-content/uploads/2025/09/EG4-WallMount-All-Weather-Battery-Spec-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "ip_rating": {
+            "value": "IP65",
+            "source": "https://eg4electronics.com/wp-content/uploads/2025/09/EG4-WallMount-All-Weather-Battery-Spec-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "indoor_only": {
+            "value": false,
+            "source": "https://eg4electronics.com/wp-content/uploads/2025/09/EG4-WallMount-All-Weather-Battery-Spec-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "self_heating": {
+            "value": true,
+            "source": "https://eg4electronics.com/wp-content/uploads/2025/09/EG4-WallMount-All-Weather-Battery-Spec-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "min_charge_temp_f": {
+            "value": -4,
+            "source": "https://eg4electronics.com/wp-content/uploads/2025/09/EG4-WallMount-All-Weather-Battery-Spec-Sheet.pdf",
+            "verified_on": null,
+            "status": "unverified",
+            "note": "self-heater runs at <=32F internal; charge range 32-122F once heated"
+          },
+          "side_clearance_in": {
+            "value": 6,
+            "source": "https://eg4electronics.com/wp-content/uploads/2025/09/EG4-WallMount-All-Weather-Battery-Spec-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified",
+            "note": "indoor installs: 6 in side-to-side, 2 in front-to-back stacked"
+          },
+          "side_clearance_outdoor_in": {
+            "value": 3,
+            "source": "https://eg4electronics.com/wp-content/uploads/2025/09/EG4-WallMount-All-Weather-Battery-Spec-Sheet.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified",
+            "note": "outdoor installs: 3 in side-to-side, 0.75 in stacked"
+          }
         }
       },
       "eg4-lifepower4-v2-5.12": {
@@ -908,6 +1142,71 @@
           "source": "no datasheet yet (announcement only)",
           "verified_on": null,
           "status": "unknown"
+        },
+        "siting": {
+          "h_in": {
+            "value": null,
+            "source": "https://www.youtube.com/watch?v=IodhoKNNQ6I",
+            "verified_on": null,
+            "status": "unverified",
+            "note": "footprint not published"
+          },
+          "w_in": {
+            "value": null,
+            "source": "https://www.youtube.com/watch?v=IodhoKNNQ6I",
+            "verified_on": null,
+            "status": "unverified",
+            "note": "footprint not published"
+          },
+          "d_in": {
+            "value": null,
+            "source": "https://www.youtube.com/watch?v=IodhoKNNQ6I",
+            "verified_on": null,
+            "status": "unverified"
+          },
+          "weight_lb": {
+            "value": 300,
+            "source": "https://www.youtube.com/watch?v=IodhoKNNQ6I",
+            "verified_on": null,
+            "status": "unverified",
+            "note": "preliminary, RE+ 2026"
+          },
+          "ip_rating": {
+            "value": "IP66",
+            "source": "https://www.youtube.com/watch?v=IodhoKNNQ6I",
+            "verified_on": null,
+            "status": "unverified"
+          },
+          "indoor_only": {
+            "value": false,
+            "source": "https://www.youtube.com/watch?v=IodhoKNNQ6I",
+            "verified_on": null,
+            "status": "unverified"
+          },
+          "self_heating": {
+            "value": null,
+            "source": "https://www.youtube.com/watch?v=IodhoKNNQ6I",
+            "verified_on": null,
+            "status": "unverified"
+          },
+          "min_charge_temp_f": {
+            "value": null,
+            "source": "https://www.youtube.com/watch?v=IodhoKNNQ6I",
+            "verified_on": null,
+            "status": "unverified"
+          },
+          "side_clearance_in": {
+            "value": null,
+            "source": "https://www.youtube.com/watch?v=IodhoKNNQ6I",
+            "verified_on": null,
+            "status": "unverified"
+          },
+          "side_clearance_outdoor_in": {
+            "value": null,
+            "source": "https://www.youtube.com/watch?v=IodhoKNNQ6I",
+            "verified_on": null,
+            "status": "unverified"
+          }
         }
       }
     },
@@ -1011,6 +1310,44 @@
           "source": "owner decision 2026-10-30",
           "verified_on": "2026-10-30",
           "status": "verified"
+        },
+        "siting": {
+          "l_in": {
+            "value": 30,
+            "source": "https://www.duromaxpower.com/products/duromax-xp13000hxt-13000-watt-500cc-tri-fuel-gas-propane-natural-gas-portable-generator-with-co-alert",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "w_in": {
+            "value": 29,
+            "source": "duromaxpower.com product page",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "h_in": {
+            "value": 26,
+            "source": "duromaxpower.com product page",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "weight_lb": {
+            "value": 246,
+            "source": "duromaxpower.com product page",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "outdoor_only": {
+            "value": true,
+            "source": "https://www.pinellaspowerproducts.com/dev/wp-content/uploads/2025/11/XP13000HXT_manual_revised_02072025_WEB.pdf",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          },
+          "min_distance_from_home_ft": {
+            "value": 20,
+            "source": "https://www.cpsc.gov/Safety-Education/Safety-Guides/Carbon-Monoxide-Home/Generators-and-Engine-Driven-Tools",
+            "verified_on": "2026-12-06",
+            "status": "verified"
+          }
         }
       },
       "duromax-xp15000hx": {
@@ -2111,6 +2448,92 @@
       "source": "owner R6 2026-10-30",
       "verified_on": "2026-10-30",
       "status": "verified"
+    },
+    "siting": {
+      "basis": {
+        "value": "MA DFS/DPL ESS guidance for 1-2 family dwellings (2021, mirrors 2020 NFPA 855 ch.15); IRC R328 via 780 CMR ch.51",
+        "source": "https://www.mass.gov/doc/superseding-guidance-for-energy-storage-system-ess-installations-in-one-and-two-family-dwellings-0/download",
+        "verified_on": "2026-12-06",
+        "status": "verified"
+      },
+      "max_kwh_per_unit": {
+        "value": 20,
+        "source": "https://www.mass.gov/doc/superseding-guidance-for-energy-storage-system-ess-installations-in-one-and-two-family-dwellings-0/download",
+        "verified_on": "2026-12-06",
+        "status": "verified"
+      },
+      "aggregate_kwh": {
+        "indoor": {
+          "value": 40,
+          "source": "https://www.mass.gov/doc/superseding-guidance-for-energy-storage-system-ess-installations-in-one-and-two-family-dwellings-0/download",
+          "verified_on": "2026-12-06",
+          "status": "verified",
+          "note": "enclosed utility closets, basement storage/utility spaces"
+        },
+        "garage": {
+          "value": 80,
+          "source": "https://www.mass.gov/doc/superseding-guidance-for-energy-storage-system-ess-installations-in-one-and-two-family-dwellings-0/download",
+          "verified_on": "2026-12-06",
+          "status": "verified"
+        },
+        "outdoor": {
+          "value": 80,
+          "source": "https://www.mass.gov/doc/superseding-guidance-for-energy-storage-system-ess-installations-in-one-and-two-family-dwellings-0/download",
+          "verified_on": "2026-12-06",
+          "status": "verified"
+        },
+        "enclosure": {
+          "value": 80,
+          "source": "https://www.mass.gov/doc/superseding-guidance-for-energy-storage-system-ess-installations-in-one-and-two-family-dwellings-0/download",
+          "verified_on": "2026-12-06",
+          "status": "verified",
+          "note": "detached accessory structure or outdoor enclosure; within 10 ft of the dwelling, the facing wall needs attached-garage protection; an enclosure sharing a dwelling wall needs interconnected heat detection"
+        }
+      },
+      "unit_separation_in": {
+        "value": 36,
+        "source": "https://www.mass.gov/doc/superseding-guidance-for-energy-storage-system-ess-installations-in-one-and-two-family-dwellings-0/download",
+        "verified_on": "2026-12-06",
+        "status": "verified",
+        "note": "unless manufacturer (UL 9540A) data allows less; engine default is conservative"
+      },
+      "door_window_min_in": {
+        "value": 36,
+        "source": "https://www.mass.gov/doc/superseding-guidance-for-energy-storage-system-ess-installations-in-one-and-two-family-dwellings-0/download",
+        "verified_on": "2026-12-06",
+        "status": "verified",
+        "note": "outdoor/exterior-wall installs: 3 ft from doors and windows"
+      },
+      "working_space_depth_in": {
+        "value": 36,
+        "source": "NEC 110.26 (2026 NEC as 527 CMR 12.00 after 2026-04-24)",
+        "verified_on": "2026-12-06",
+        "status": "verified"
+      },
+      "working_space_width_in": {
+        "value": 30,
+        "source": "NEC 110.26",
+        "verified_on": "2026-12-06",
+        "status": "verified"
+      },
+      "screen_label": {
+        "value": "customer-reported, verify before close",
+        "source": "owner decision 2026-12-06",
+        "verified_on": "2026-12-06",
+        "status": "verified"
+      },
+      "verify_at_close": {
+        "value": [
+          "ownership/authority (owner of record, trust/LLC signer, landlord written permission)",
+          "measured space with photos",
+          "clearances (doors/windows, NEC 110.26 working space, manufacturer gaps)",
+          "permits/fire review (building, wiring, fire-department ESS permit >1 kWh)",
+          "HOA/condo association approval"
+        ],
+        "source": "owner decision 2026-12-06",
+        "verified_on": "2026-12-06",
+        "status": "verified"
+      }
     }
   },
   "grid_services": {
