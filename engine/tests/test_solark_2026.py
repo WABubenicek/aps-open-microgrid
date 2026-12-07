@@ -31,7 +31,7 @@ def test_12k_ll_rejected_above_10kw_peak():
 
 def test_s16_not_chosen_by_default():
     out = design_system(MODEST)
-    assert out["design"]["battery"] == "eg4-wallmount-powerpro-14.3"
+    assert out["design"]["battery"] == "eg4-wallmount-allweather-14.3"
     assert "battery_comparison" not in out
     assert all(r["battery"] != "solark-s16" for r in out["tradeoffs"]["grid"])
 
@@ -43,14 +43,14 @@ def test_s16_opt_in_battery_brand():
     cmp_ = out["battery_comparison"]
     assert cmp_["solark-s16"]["availability"] == "announced" and cmp_["solark-s16"]["price_status"] == "announced"
     assert cmp_["solark-s16"]["per_usable_kwh"] == round(4350 / 16)
-    assert "cost_at_cost" in cmp_["eg4-wallmount-powerpro-14.3"]
+    assert "cost_at_cost" in cmp_["eg4-wallmount-allweather-14.3"]
     assert any("Apr 2027" in f for f in cmp_["flags"])
     assert status(out, "solark-12k-2p-n")["status"] == "rejected"  # S16 not listed for legacy 12K-2P-N
 
 
 def test_s16_include_announced_keeps_eg4_default():
     out = design_system({**MODEST, "include_announced": True})
-    assert out["design"]["battery"] == "eg4-wallmount-powerpro-14.3"
+    assert out["design"]["battery"] == "eg4-wallmount-allweather-14.3"
     assert "solark-s16" in out["battery_comparison"]
 
 

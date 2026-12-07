@@ -61,7 +61,7 @@ Every financial result carries `finance.labels` (verified vs auto_sourced). Sol-
 
 Pass `"national_baseline": false` for the legacy resilience-only behaviour. Rebuild data with `tools/build_eia861.py` and `tools/build_zip_utilities.py`.
 
-## Site-constraints screen (optional, engine 0.2.0 / config 0.8.0)
+## Site-constraints screen (optional, engine 0.2.1 / config 0.8.1)
 
 `design_system` accepts optional, **customer-reported** site inputs: `tenure`, `building_type`, `install_location`
 (`indoor_basement`/`utility`, `garage`, `outdoor`, `enclosure`, `unknown`), `location_heated`, `available_area`
@@ -76,7 +76,7 @@ Pass `"national_baseline": false` for the legacy resilience-only behaviour. Rebu
   36 in working depth.
 - **Budget cap**: most units whose engine total is within `budget_usd`.
 
-Outdoor, enclosure and unheated locations default to the EG4 All-Weather (IP65, self-heating) battery. The result adds
+The default battery is the EG4 WallMount All-Weather 14.3 kWh (IP65, self-heating). The indoor PowerPro remains available when a design requests it. The result adds
 `constraint` (caps, binding limit, runtime/coverage given up vs the unconstrained design) and `site_screen` (every field
 labelled "customer-reported, verify before close", flags, `consent_required` + `next_steps` for renters/condos/HOAs, and
 the items to verify at close). Without these inputs the output is unchanged.

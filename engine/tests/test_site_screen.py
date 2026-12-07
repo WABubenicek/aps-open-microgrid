@@ -104,8 +104,10 @@ def test_outdoor_and_unheated_default_all_weather():
     assert d(install_location="outdoor")["design"]["battery"] == "eg4-wallmount-allweather-14.3"
     assert d(install_location="indoor_basement", location_heated=False)["design"]["battery"] == "eg4-wallmount-allweather-14.3"
     assert d(install_location="garage")["design"]["battery"] == "eg4-wallmount-allweather-14.3"
-    assert d(install_location="garage", location_heated=True)["design"]["battery"] == "eg4-wallmount-powerpro-14.3"
-    assert d(install_location="indoor_basement")["design"]["battery"] == "eg4-wallmount-powerpro-14.3"
+    # All-Weather is the default everywhere (owner decision 2026-12-06); PowerPro stays available when requested.
+    assert d(install_location="garage", location_heated=True)["design"]["battery"] == "eg4-wallmount-allweather-14.3"
+    assert d(install_location="indoor_basement")["design"]["battery"] == "eg4-wallmount-allweather-14.3"
+    assert d(install_location="indoor_basement", location_heated=True, battery="eg4-wallmount-powerpro-14.3")["design"]["battery"] == "eg4-wallmount-powerpro-14.3"
 
 
 def test_explicit_indoor_battery_outdoors_is_flagged_not_overridden():

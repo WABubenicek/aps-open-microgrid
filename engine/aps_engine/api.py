@@ -10,9 +10,9 @@ from .costs import cost_design
 from . import finance as _fin
 from . import siting as _site
 
-ENGINE_VERSION = "0.2.0"
+ENGINE_VERSION = "0.2.1"
 SOLARK = ["solark-12k-2p-ll", "solark-12k-2p-n", "solark-15k-2p-n", "solark-18k-2p-n"]
-DEFAULT_BATTERY = "eg4-wallmount-powerpro-14.3"
+DEFAULT_BATTERY = "eg4-wallmount-allweather-14.3"
 S16 = "solark-s16"
 RESEARCH_PLATFORMS = ["eg4", "enphase", "franklinwh"]
 
@@ -114,7 +114,7 @@ def battery_comparison(cfg, designs=None):
     out["flags"] = ["Sol-Ark S16 is ANNOUNCED, not shipping: preliminary specifications, subject to change (RE+ 2026); confidence low",
                     "S16 price is target MSRP $4,350; street price unknown",
                     "UL 1973 units ship Jan 2027; UL 9540 (required for grid-interconnected systems) ships Apr 2027",
-                    "EG4 WallMount PowerPro 14.3 remains the default"]
+                    "EG4 WallMount All-Weather 14.3 is the default"]
     return out
 
 
@@ -216,12 +216,12 @@ def _goal_needs_gen_recharge(cfg, req, load, region, scr=None):
     """True if the outage goal cannot be met at storm sun by battery+PV alone (largest practical bank)."""
     if not req.get("gen_allowed", True):
         return False
-    units = _floor_units(cfg, "eg4-wallmount-powerpro-14.3", load, req.get("target_hours", 24)) + 3
+    units = _floor_units(cfg, DEFAULT_BATTERY, load, req.get("target_hours", 24)) + 3
     if scr is not None:
-        cap = _site.caps(cfg, scr, "eg4-wallmount-powerpro-14.3", "solark-15k-2p-n", 14.3)["cap_before_budget"]
+        cap = _site.caps(cfg, scr, DEFAULT_BATTERY, "solark-15k-2p-n", 14.3)["cap_before_budget"]
         if cap:
             units = min(units, cap)
-    d = {"inverter": "solark-15k-2p-n", "battery": "eg4-wallmount-powerpro-14.3", "battery_units": units,
+    d = {"inverter": "solark-15k-2p-n", "battery": DEFAULT_BATTERY, "battery_units": units,
          "pv_kw_new": req.get("pv_kw_new", 0), "pv_kw_existing": req.get("pv_kw_existing", 0),
          "generator": None, "gen_allowed": False}
     return not simulate(cfg, d, load, region, "storm", req.get("outage_days", 7))["feasible"]

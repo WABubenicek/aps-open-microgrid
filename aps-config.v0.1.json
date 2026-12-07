@@ -1,8 +1,16 @@
 {
   "$schema_note": "Every leaf = {value, source, verified_on, status: verified|unverified|conflict}. Engine refuses to publish any value whose status is conflict; unverified values publish only with an on-page 'unverified' flag. PRELIMINARY - not licensed engineering.",
   "name": "aps-config",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "changelog": [
+    {
+      "version": "0.8.1",
+      "date": "2026-12-06",
+      "changes": [
+        "Default battery is the EG4 WallMount All-Weather 14.3 kWh (was EG4 WallMount PowerPro); PowerPro remains available when explicitly requested",
+        "All-Weather street price updated to $3,125 (checked 2026-12-06; typical list about $3,499)"
+      ]
+    },
     {
       "version": "0.8.0",
       "date": "2026-12-06",
@@ -819,13 +827,10 @@
           "status": "unverified"
         },
         "price_cost": {
-          "value": [
-            3800,
-            5000
-          ],
-          "source": "S:550-551",
-          "verified_on": null,
-          "status": "unverified"
+          "value": 3125,
+          "source": "street price checked 2026-12-06 (~$3,125; typical list ~$3,499). No seller named.",
+          "verified_on": "2026-12-06",
+          "status": "verified"
         },
         "datasheet_url": {
           "value": "https://eg4electronics.com/wp-content/uploads/2025/09/EG4-WallMount-All-Weather-Battery-Spec-Sheet.pdf",
@@ -1604,13 +1609,13 @@
           },
           "battery_skus": {
             "value": {
-              "default": "eg4-wallmount-powerpro-14.3",
+              "default": "eg4-wallmount-allweather-14.3",
               "opt_in_announced": [
                 "solark-s16"
               ]
             },
-            "source": "owner approval 2026-11-19: EG4 stays default; S16 opt-in only",
-            "verified_on": "2026-11-19",
+            "source": "owner decision 2026-12-06: EG4 All-Weather 14.3 is the default; PowerPro remains available when requested; S16 opt-in only",
+            "verified_on": "2026-12-06",
             "status": "verified"
           },
           "grid_services_eligibility": {
